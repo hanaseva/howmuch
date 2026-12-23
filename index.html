@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How much is that?</title>
+<meta name="description" content="Convert body weight and height between kilograms, pounds, stone, centimeters, meters, and feet and inches. Nothing you type is saved or sent anywhere.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#c4622d">
+<meta name="apple-mobile-web-app-title" content="How much?">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#faf6f1;--card:#fff;--ink:#2b2622;--soft:#665d55;--line:#e6ddd3;--acc:#b8541f;--acc-ink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1814;--card:#27211c;--ink:#f3ede7;--soft:#b5aaa0;--line:#3a322b;--acc:#e8935c;--acc-ink:#1c1814}}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 36px}
+h1{font-size:1.7rem;margin:6px 0 4px}h2{font-size:1.2rem;margin:0 0 10px}
+.soft{color:var(--soft);font-size:.92rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.row{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.row label{flex:0 0 7.2em;font-weight:600}
+.row .pair{display:flex;gap:8px;flex:1;min-width:0}
+.pair div{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.pair span{color:var(--soft);font-size:.9rem}
+input{font:inherit;width:100%;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row>input{flex:1}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:var(--acc-ink);font-weight:600;cursor:pointer;margin:4px 8px 0 0}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{min-height:1.3em;margin:8px 0 0;color:var(--soft);font-size:.9rem}
+.ft{text-align:center;margin-top:24px;font-size:.9rem;color:var(--soft)}.ft a{color:var(--acc)}
+@media (max-width:420px){.row{flex-wrap:wrap}.row label{flex:1 0 100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>How much is that?</h1>
+<p class="soft">Type a number in any box and the others fill in. <b>Nothing you type is saved or sent anywhere.</b></p>
+
+<section class="card" id="wcard">
+ <h2>Weight</h2>
+ <div class="row"><label for="kg">Kilograms</label><input id="kg" inputmode="decimal" autocomplete="off"></div>
+ <div class="row"><label for="lb">Pounds</label><input id="lb" inputmode="decimal" autocomplete="off"></div>
+ <div class="row"><label for="st">Stone and pounds</label><div class="pair"><div><input id="st" inputmode="decimal" autocomplete="off" aria-label="Stone"><span>st</span></div><div><input id="stlb" inputmode="decimal" autocomplete="off" aria-label="Pounds"><span>lb</span></div></div></div>
+ <button id="wcopy" type="button">Copy</button><button id="wclear" type="button" class="alt">Clear</button>
+ <p class="msg" id="wmsg" aria-live="polite"></p>
+</section>
+
+<section class="card" id="hcard">
+ <h2>Height</h2>
+ <div class="row"><label for="cm">Centimeters</label><input id="cm" inputmode="decimal" autocomplete="off"></div>
+ <div class="row"><label for="m">Meters</label><input id="m" inputmode="decimal" autocomplete="off"></div>
+ <div class="row"><label for="ft">Feet and inches</label><div class="pair"><div><input id="ft" inputmode="decimal" autocomplete="off" aria-label="Feet"><span>ft</span></div><div><input id="inch" inputmode="decimal" autocomplete="off" aria-label="Inches"><span>in</span></div></div></div>
+ <button id="hcopy" type="button">Copy</button><button id="hclear" type="button" class="alt">Clear</button>
+ <p class="msg" id="hmsg" aria-live="polite"></p>
+</section>
+
+<p class="ft"><a href="https://hanaseva.wordpress.com/" target="_blank" rel="noopener noreferrer">Hanaseva Project</a> · <a href="https://hanaseva.wordpress.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),LB=0.45359237,IN=2.54;
+const num=v=>{v=String(v).trim().replace(",",".");if(v===""||v===".")return null;const n=Number(v);return isFinite(n)&&n>=0?n:NaN};
+const f=(n,d)=>String(Math.round(n*Math.pow(10,d))/Math.pow(10,d));
+const W=["kg","lb","st","stlb"],H=["cm","m","ft","inch"];
+function setW(kg,skip){const tl=kg/LB;let st=Math.floor(tl/14),r=Math.round((tl-st*14)*10)/10;if(r>=14){st++;r=0}
+ const v={kg:f(kg,1),lb:f(tl,1),st:String(st),stlb:String(r)};W.forEach(i=>{if(skip.indexOf(i)<0)$(i).value=v[i]})}
+function setH(cm,skip){const ti=cm/IN;let ft=Math.floor(ti/12),r=Math.round((ti-ft*12)*10)/10;if(r>=12){ft++;r=0}
+ const v={cm:f(cm,1),m:f(cm/100,2),ft:String(ft),inch:String(r)};H.forEach(i=>{if(skip.indexOf(i)<0)$(i).value=v[i]})}
+function readW(id){if(id==="kg"){const n=num($("kg").value);return n}if(id==="lb"){const n=num($("lb").value);return n===null||isNaN(n)?n:n*LB}
+ const a=num($("st").value),b=num($("stlb").value);if(a===null&&b===null)return null;if(isNaN(a)||isNaN(b))return NaN;return((a||0)*14+(b||0))*LB}
+function readH(id){if(id==="cm")return num($("cm").value);if(id==="m"){const n=num($("m").value);return n===null||isNaN(n)?n:n*100}
+ const a=num($("ft").value),b=num($("inch").value);if(a===null&&b===null)return null;if(isNaN(a)||isNaN(b))return NaN;return((a||0)*12+(b||0))*IN}
+function wire(ids,read,set,max,msg,unit){
+ const group=id=>id==="st"||id==="stlb"?["st","stlb"]:id==="ft"||id==="inch"?["ft","inch"]:[id];
+ ids.forEach(id=>{
+  $(id).addEventListener("input",()=>{const v=read(id),m=$(msg);
+   if(v===null){ids.forEach(o=>{if(group(id).indexOf(o)<0)$(o).value=""});m.textContent="";return}
+   if(isNaN(v)){m.textContent="Please type a number, such as 70 or 5.5.";return}
+   if(v>max){m.textContent="That number is too large to be right. Please check it.";return}
+   m.textContent="";set(v,group(id))});
+  $(id).addEventListener("change",()=>{const v=read(id);if(v!==null&&!isNaN(v)&&v<=max)set(v,[])})})}
+wire(W,readW,setW,1000,"wmsg");wire(H,readH,setH,300,"hmsg");
+function clear(ids,msg){ids.forEach(i=>{$(i).value=""});$(msg).textContent="";$(ids[0]).focus()}
+$("wclear").onclick=()=>clear(W,"wmsg");$("hclear").onclick=()=>clear(H,"hmsg");
+function copy(text,msg){const m=$(msg);const ok=()=>{m.textContent="Copied."};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,()=>{m.textContent="Could not copy. Please select the numbers and copy them yourself."});
+ else{m.textContent="Could not copy. Please select the numbers and copy them yourself."}}
+$("wcopy").onclick=()=>{if(!$("kg").value){$("wmsg").textContent="Type a weight first.";return}{const v=readW("kg");if(v!==null&&!isNaN(v))setW(v,[])}copy($("kg").value+" kg = "+$("lb").value+" lb = "+$("st").value+" st "+$("stlb").value+" lb","wmsg")};
+$("hcopy").onclick=()=>{if(!$("cm").value){$("hmsg").textContent="Type a height first.";return}{const v=readH("cm");if(v!==null&&!isNaN(v))setH(v,[])}copy($("cm").value+" cm = "+$("m").value+" m = "+$("ft").value+" ft "+$("inch").value+" in","hmsg")};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
